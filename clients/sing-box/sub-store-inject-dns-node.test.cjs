@@ -89,3 +89,30 @@ test("可接在现有生成脚本之后，节点和生成配置保留", async ()
   assert.deepEqual(JSON.parse(state.context.$content), expected);
   assert.deepEqual(state.logs, []);
 });
+
+test("切换节点 DNS 时同步替换引用，不输出私有路径，保留其他分流", () => {
+  for (const node_dns of ["dns_resolver", "dns_direct"]) {
+    const config = structuredClone(template);
+    config.outbounds.push({ tag: "测试", domain_resolver: "dns_node" });
+    config.endpoints.push({ domain_resolver: { server: "dns_node", strategy: "ipv4_only" } });
+    const args = node_dns === "dns_direct" ? { node_dns } : { node_dns, dns_node_path: privatePath };
+    const state = execution({ config, args });
+    script.runInContext(state.context);
+    config.dns.servers = config.dns.servers.filter(server => server.tag !== "dns_node");
+    config.route.default_domain_resolver.server = node_dns;
+    config.dns.rules.find(rule => rule.domain_suffix?.includes("nodecon.uk")).server = node_dns;
+    config.outbounds.at(-1).domain_resolver = node_dns;
+    config.endpoints[0].domain_resolver.server = node_dns;
+    assert.deepEqual(JSON.parse(state.context.$content), config);
+    assert.deepEqual(state.logs, []);
+  }
+});
+
+test("非法 node_dns 或目标 DNS 不存在时保留原输入", () => {
+  for (const node_dns of [null, false, "", "dns_proxy", privatePath]) {
+    rejects({ args: { node_dns } }, /node_dns/);
+  }
+  const config = structuredClone(template);
+  config.dns.servers = config.dns.servers.filter(server => server.tag !== "dns_direct");
+  rejects({ config, args: { node_dns: "dns_direct" } }, /node_dns/);
+});
