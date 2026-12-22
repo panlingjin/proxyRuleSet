@@ -8,6 +8,7 @@ Personal proxy rules and client configuration templates.
 - `clients/mihomo/`: Mihomo configuration templates.
 - `clients/openclash/`: OpenClash subscription conversion template.
 - `clients/sing-box/`: sing-box configuration templates.
+- [Shadowrocket](clients/shadowrocket/README.md): [main.conf](clients/shadowrocket/main.conf) and setup instructions.
 - `scripts/`: helper scripts.
 
 ## Canonical Rule URLs
