@@ -4,6 +4,8 @@
 
 先选择可用的首页节点，导入并启用 main.conf，将全局路由设为「配置」，确认 30 个远程规则集加载成功。无需为 DNS 防泄漏安装 HTTPS 解密证书。
 
+远程规则集通过 [gh-proxy.com](https://gh-proxy.com) 镜像下载。若镜像不可用，可将 main.conf 中的 `https://gh-proxy.com/https://raw.githubusercontent.com/` 批量替换为 `https://raw.githubusercontent.com/`，恢复直连源站。
+
 ## 分流行为
 
 - 16 个策略组中，香港、台湾、日本、新加坡和美国按名称匹配节点。英文匹配忽略大小写，每 600 秒测速，切换容差为 50 毫秒。
