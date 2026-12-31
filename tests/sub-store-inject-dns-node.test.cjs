@@ -4,7 +4,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
 
-const read = name => fs.readFileSync(path.join(__dirname, name), "utf8");
+const read = name => fs.readFileSync(path.join(__dirname, "..", "clients", "sing-box", name), "utf8");
 const template = JSON.parse(read("config.json"));
 const script = new vm.Script(read("sub-store-inject-dns-node.js"));
 const privatePath = "/dns-query/test-only-key%2Fvalue?token=test%2Bvalue";
@@ -77,12 +77,15 @@ test("缺失、重复或类型错误的 dns_node 均停止", () => {
   }
 });
 
-test("可接在现有生成脚本之后，节点和生成配置保留", async () => {
-  const state = execution();
-  state.context.$arguments = { name: "airport", type: "subscription" };
-  state.context.produceArtifact = async () => [{ type: "trojan", tag: "香港测试", server: "example.com", server_port: 443, password: "fixture" }];
-  await new vm.Script(`(async () => {\n${read("sub-store-generate.js")}\n})()`).runInContext(state.context);
-  const expected = JSON.parse(state.context.$content);
+test("保留 xream 输出中的节点、端点及 COMPATIBLE 回退", () => {
+  const config = structuredClone(template);
+  config.outbounds.push({ type: "trojan", tag: "香港测试", server: "example.com", server_port: 443, password: "fixture" });
+  config.outbounds.push({ type: "direct", tag: "COMPATIBLE" });
+  config.endpoints.push({ type: "wireguard", tag: "香港端点" });
+  config.outbounds.find(item => item.tag === "香港自动").outbounds = ["香港测试", "香港端点"];
+  config.outbounds.find(item => item.tag === "日本自动").outbounds = ["COMPATIBLE"];
+  const state = execution({ config });
+  const expected = structuredClone(config);
   expected.dns.servers.find(server => server.tag === "dns_node").path = privatePath;
   state.context.$arguments = { dns_node_path: privatePath };
   script.runInContext(state.context);

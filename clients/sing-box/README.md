@@ -1,6 +1,6 @@
 # sing-box 1.14.3
 
-`config.json` 是唯一的当前模板，配合自有文件脚本 `sub-store-generate.js` 生成完整配置，节点注入和校验一次完成。按 [生成完整配置说明](SUB-STORE.md) 设置 `name` 和 `type`，参数示例见 `sub-store-arguments.json`；分组筛选固定在脚本的 `REGIONS` 和 `GROUP_RULES` 中，香港、新加坡自动组排除倍率 ≥2 的节点。所有分组保留原成员顺序，再追加匹配节点，不单独调整影院顺序。模板不含 `{all}` 和 `filter`；空分组直接引用模板中的“直连”出站，订阅转换后的节点数组为空时仍停止生成。
+[config.json](config.json) 是 Debian 和 iPhone 共用的模板。按 [Sub-Store 使用步骤](SUB-STORE.md) 配置 xream `template.js` 的 `name`、`type` 和 `outbound`，再运行节点 DNS 注入脚本。仅在 [iPhone 副本](SUB-STORE.md#iphone-独立输出) 末尾追加 [sub-store-ios.js](sub-store-ios.js)。下文描述 Debian 模板的默认行为。
 
 ## 版本备份
 
@@ -26,9 +26,9 @@ DNS 先拒绝 HTTPS 类型查询，再将 `nodecon.uk` 后缀域名查询交给 
 
 启用 `dns.reverse_mapping`，根据经 sing-box 返回的 DNS 响应保存 IP 与域名映射，为后续路由补充域名信息；保留协议嗅探。DNS 劫持规则匹配目标端口 53 或嗅探识别出的 DNS 协议，两者满足任一条件即执行 `hijack-dns`。
 
-`dns_direct` 指向局域网 AdGuard Home；`dns_proxy` 经“节点选择”查询 Google DoH，不经过 AdGuard Home。保留 sing-box 默认内存 DNS 缓存，不启用 DNS 缓存持久化 `store_dns` 或乐观缓存 `optimistic`；现有缓存文件继续启用。
+`dns_direct` 指向局域网 AdGuard Home；`dns_proxy` 经“节点选择”查询 Google DoH，不经过 AdGuard Home。DNS 缓存容量为 8192，启用乐观缓存 `optimistic`，未启用 DNS 缓存持久化 `store_dns`；现有缓存文件继续启用。
 
-`route.default_domain_resolver` 使用 `dns_node`（`https://172.237.2.224:2443/dns-query/xxx`），用于未单独指定解析器的代理节点域名解析；该 DoH 直接连接。公开模板的路径留空，在 `sub-store-generate.js` 之后添加独立文件脚本 `sub-store-inject-dns-node.js`，仅在该操作的参数编辑器中填写 `dns_node_path`，详见 [私有 DoH 路径注入说明](SUB-STORE.md#单独注入私有-doh-路径)。私有模式的输出包含真实路径，输出链接和文件需保密。可用 [node_dns 参数](SUB-STORE.md#快速切换节点-dns) 将节点解析和 `nodecon.uk` 规则一起切至 `dns_resolver` 或 `dns_direct`。保留 `dns_resolver`（`223.5.5.5`）定义；“直连”出站显式指定 `domain_resolver: "dns_direct"`，目标域名继续交给 AdGuard Home。客户端 DNS 查询仍按 `dns.rules` 分流。
+`route.default_domain_resolver` 使用 `dns_node`（`https://172.237.2.224:2443/dns-query/xxx`），用于未单独指定解析器的代理节点域名解析；该 DoH 直接连接。公开模板的路径留空，在 xream `template.js` 之后添加独立文件脚本 `sub-store-inject-dns-node.js`，仅在该操作的参数编辑器中填写 `dns_node_path`，详见 [私有 DoH 路径注入说明](SUB-STORE.md#单独注入私有-doh-路径)。私有模式的输出包含真实路径，输出链接和文件需保密。可用 [node_dns 参数](SUB-STORE.md#快速切换节点-dns) 将节点解析和 `nodecon.uk` 规则一起切至 `dns_resolver` 或 `dns_direct`。保留 `dns_resolver`（`223.5.5.5`）定义；“直连”出站显式指定 `domain_resolver: "dns_direct"`，目标域名继续交给 AdGuard Home。客户端 DNS 查询仍按 `dns.rules` 分流。
 
 远程规则集通过顶层 `http_clients` 中的“直连下载”客户端下载，由 `route.default_http_client` 统一指定，出口为“直连”。全部 20 个远程规则集、官方 Dashboard 和 Yacd-meta 的 GitHub 下载地址均添加 `https://gh-proxy.com/` 前缀，格式为 `https://gh-proxy.com/https://原始GitHub地址`。规则集不再使用已弃用的 `download_detour`；Yacd-meta 通过 `external_ui_download_detour: "直连"` 指定下载出口。
 
@@ -36,7 +36,7 @@ DNS 先拒绝 HTTPS 类型查询，再将 `nodecon.uk` 后缀域名查询交给 
 
 当前模板的自动测速组省略 `url`、`interval` 和 `tolerance`，使用 sing-box 默认值：测速 URL 为 `https://www.gstatic.com/generate_204`，间隔为 `3m`，容差为 `50ms`。
 
-自动测速分组统一命名为“香港自动”“新加坡自动”“日本自动”“台湾自动”“美国自动”，分组引用和生成脚本的 `GROUP_RULES` 同步使用这些名称。
+自动测速分组统一命名为“香港自动”“新加坡自动”“日本自动”“台湾自动”“美国自动”，调整分组名称时需同步更新 xream 的 `outbound` 匹配规则。
 
 ## 路由顺序
 

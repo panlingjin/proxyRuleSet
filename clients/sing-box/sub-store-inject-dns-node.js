@@ -1,4 +1,4 @@
-// Sub-Store 普通文件脚本：放在 sub-store-generate.js 之后。
+// Sub-Store 普通文件脚本：放在 xream template.js 之后。
 // 在本脚本的参数编辑器中填写 { "dns_node_path": "/dns-query/真实key" }。
 // 可选 node_dns：dns_node（默认）、dns_resolver、dns_direct。后两项不需要私有路径。
 // 真实参数仅保存在自己的 Sub-Store 中；公开模板和脚本不包含密钥。

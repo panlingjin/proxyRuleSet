@@ -4,7 +4,6 @@
 # 域名后缀匹配
 DOMAIN-SUFFIX,tslsmart.com
 DOMAIN-SUFFIX,tsl.x
-DOMAIN-SUFFIX,panlingjin.xyz
 DOMAIN-SUFFIX,sonos.com
 DOMAIN-SUFFIX,statsig.com
 DOMAIN-SUFFIX,getkoala.com
@@ -16,6 +15,7 @@ DOMAIN-SUFFIX,localsend.org
 
 # 域名关键词匹配
 DOMAIN-KEYWORD,gh-proxy
+DOMAIN-KEYWORD,panlingjin
 
 # PT站点
 DOMAIN-SUFFIX,ptvicomo.net
